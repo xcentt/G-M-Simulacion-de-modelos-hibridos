@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Explora cómo una epidemia continua, una cola hospitalaria discreta y su interacción forman un modelo híbrido."
+    />
+    <title>G&M — Laboratorio de simulación híbrida</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="simulator.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="Umbral, inicio">
+          <span class="wordmark-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>G&M<span class="wordmark-period">.</span></span>
+        </a>
+        <div class="topbar-meta">
+          <span class="live-dot"></span>
+          LABORATORIO DE SISTEMAS
+          <span class="topbar-divider">/</span>
+          SIMULACIÓN 001
+        </div>
+        <a class="topbar-link" href="#modelo">Cómo funciona <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <p class="eyebrow"><span>01</span> EPIDEMIA + CAPACIDAD HOSPITALARIA</p>
+            <h1 id="page-title">Un brote.<br /><span>Tres relojes.</span></h1>
+            <p class="intro-description">
+              La infección avanza de forma continua. El hospital responde evento a evento.
+              Y entre ambos, un sistema que nunca deja de cambiar.
+            </p>
+          </div>
+          <div class="intro-stamp" aria-label="Simulación interactiva">
+            <svg viewBox="0 0 124 124" role="img" aria-hidden="true">
+              <circle cx="62" cy="62" r="52" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4" />
+              <circle cx="62" cy="62" r="37" fill="none" stroke="currentColor" stroke-width="1" />
+              <path d="M25 62h74M62 25v74" fill="none" stroke="currentColor" stroke-width="1" />
+              <circle cx="62" cy="62" r="6" fill="currentColor" />
+              <path d="M62 10v9M114 62h-9M62 114v-9M10 62h9" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+            <span>MODELO<br />INTERACTIVO</span>
+          </div>
+          <div class="intro-index" aria-hidden="true">S/E — 26</div>
+        </section>
+
+        <section class="workspace" id="simulador" aria-label="Simulador de epidemia y hospital">
+          <aside class="control-panel">
+            <div class="panel-heading">
+              <span class="section-kicker">PANEL DE CONTROL</span>
+              <span class="panel-number">A / 03</span>
+            </div>
+
+            <div class="scenario-switch">
+              <div>
+                <span class="control-label">INTERVENCIÓN</span>
+                <span class="control-hint">Reducción de contagios</span>
+              </div>
+              <label class="switch" aria-label="Activar medidas de prevención">
+                <input id="prevention-toggle" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-heading">
+                <label for="prevention">Efecto preventivo</label>
+                <output id="prevention-value" for="prevention">35%</output>
+              </div>
+              <input id="prevention" type="range" min="0" max="70" step="5" value="35" />
+              <div class="range-ends"><span>0%</span><span>70%</span></div>
+            </div>
+
+            <div class="control-divider"></div>
+
+            <div class="slider-control">
+              <div class="slider-heading">
+                <label for="population">Población</label>
+                <output id="population-value" for="population">250.000</output>
+              </div>
+              <input id="population" type="range" min="50000" max="1000000" step="25000" value="250000" />
+              <div class="range-ends"><span>50 mil</span><span>1 millón</span></div>
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-heading">
+                <label for="reproduction">Reproducción <em>R₀</em></label>
+                <output id="reproduction-value" for="reproduction">2,4</output>
+              </div>
+              <input id="reproduction" type="range" min="1" max="4" step="0.1" value="2.4" />
+              <div class="range-ends"><span>1,0</span><span>4,0</span></div>
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-heading">
+                <label for="beds">Camas disponibles</label>
+                <output id="beds-value" for="beds">120</output>
+              </div>
+              <input id="beds" type="range" min="20" max="500" step="10" value="120" />
+              <div class="range-ends"><span>20</span><span>500</span></div>
+            </div>
+
+            <div class="panel-footnote">
+              <span class="footnote-mark">↳</span>
+              <p>La ocupación hospitalaria también modifica la velocidad de recuperación.</p>
+            </div>
+          </aside>
+
+          <div class="dashboard">
+            <div class="dashboard-topline">
+              <div class="simulation-state"><span class="state-pulse"></span> ESCENARIO CALCULADO</div>
+              <div class="simulation-duration">HORIZONTE <strong>180 DÍAS</strong></div>
+            </div>
+
+            <div class="metrics-row" aria-live="polite">
+              <article class="metric-card metric-primary">
+                <div class="metric-label">PICO DE DEMANDA <span>01</span></div>
+                <div class="metric-value"><strong id="peak-value">—</strong><span>pacientes</span></div>
+                <div class="metric-detail" id="peak-detail">—</div>
+                <div class="metric-spark spark-coral" aria-hidden="true">
+                  <svg viewBox="0 0 104 25" preserveAspectRatio="none"><path d="M0 21C12 21 14 18 24 19s12-7 23-5 14-9 24-7 16-6 33-5" /></svg>
+                </div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">ESPERA PROMEDIO <span>02</span></div>
+                <div class="metric-value"><strong id="wait-value">—</strong><span>horas</span></div>
+                <div class="metric-detail" id="wait-detail">en triaje</div>
+                <div class="metric-spark spark-blue" aria-hidden="true">
+                  <svg viewBox="0 0 104 25" preserveAspectRatio="none"><path d="M0 19C13 20 17 12 27 15s14-7 24-5 13-9 24-4 16-3 29-3" /></svg>
+                </div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">LLEGADAS AL HOSPITAL <span>03</span></div>
+                <div class="metric-value"><strong id="admissions-value">—</strong><span>pacientes</span></div>
+                <div class="metric-detail" id="admissions-detail">en 180 días</div>
+                <div class="metric-spark spark-lime" aria-hidden="true">
+                  <svg viewBox="0 0 104 25" preserveAspectRatio="none"><path d="M0 22C13 20 14 18 26 18s12-8 22-6 14-4 23-4 17-6 33-6" /></svg>
+                </div>
+              </article>
+            </div>
+
+            <section class="chart-card epidemic-card" aria-labelledby="epidemic-title">
+              <div class="chart-heading">
+                <div>
+                  <p class="chart-kicker">MODELO CONTINUO <span>·</span> SIR</p>
+                  <h2 id="epidemic-title">La curva del brote</h2>
+                </div>
+                <div class="chart-legend">
+                  <span><i class="legend-line legend-solid"></i> Con prevención</span>
+                  <span><i class="legend-line legend-dash"></i> Sin medidas</span>
+                </div>
+              </div>
+              <div class="chart-wrap epidemic-chart-wrap">
+                <canvas id="epidemic-chart" role="img" aria-label="Gráfico de personas infectadas a lo largo del tiempo">Gráfico de personas infectadas a lo largo del tiempo.</canvas>
+                <div class="chart-tooltip" id="epidemic-tooltip" aria-hidden="true"></div>
+              </div>
+              <div class="chart-axis-caption"><span>PERSONAS INFECTADAS</span><span>DÍAS DESDE EL PRIMER CASO →</span></div>
+            </section>
+
+            <section class="chart-card hospital-card" aria-labelledby="hospital-title">
+              <div class="chart-heading hospital-heading">
+                <div>
+                  <p class="chart-kicker">SISTEMA DISCRETO <span>·</span> EVENTOS / HORA</p>
+                  <h2 id="hospital-title">La presión del hospital</h2>
+                </div>
+                <div class="hospital-current">
+                  <span class="hospital-current-dot"></span>
+                  <span id="current-occupancy">—</span> / <span id="total-beds">120</span> camas
+                </div>
+              </div>
+              <div class="chart-wrap hospital-chart-wrap">
+                <canvas id="hospital-chart" role="img" aria-label="Gráfico de camas ocupadas y capacidad hospitalaria">Gráfico de camas ocupadas y capacidad hospitalaria.</canvas>
+              </div>
+              <div class="chart-axis-caption"><span>CAMAS OCUPADAS</span><span id="hospital-chart-caption">COLA: — · UCI: —</span></div>
+            </section>
+
+            <div class="timeline-card">
+              <button class="play-button" id="play-button" type="button" aria-label="Reproducir simulación">
+                <span class="play-icon" aria-hidden="true">▶</span>
+              </button>
+              <div class="timeline-main">
+                <div class="timeline-labels">
+                  <span class="timeline-day">DÍA <strong id="current-day">0</strong><span class="timeline-of">/ 180</span></span>
+                  <span class="timeline-event" id="timeline-event">24 casos iniciales</span>
+                </div>
+                <input id="timeline" type="range" min="0" max="180" step="1" value="0" aria-label="Avanzar por los días de simulación" />
+                <div class="range-ends"><span>DÍA 0</span><span>DÍA 180</span></div>
+              </div>
+              <button class="reset-button" id="reset-button" type="button" aria-label="Volver al día cero">REINICIAR <span aria-hidden="true">↺</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="insight-strip" aria-live="polite">
+          <div class="insight-icon" aria-hidden="true">↗</div>
+          <p id="insight-text">Ajusta los parámetros para explorar cómo se conectan el contagio y la capacidad del hospital.</p>
+          <span class="insight-tag">LECTURA DEL MODELO</span>
+        </section>
+
+        <section class="model-section" id="modelo">
+          <div class="model-intro">
+            <p class="eyebrow"><span>02</span> UNA MISMA HISTORIA, TRES LENTES</p>
+            <h2>¿Qué hace que<br />el modelo sea <span>híbrido?</span></h2>
+            <p>Un paciente conecta escalas distintas. Su llegada depende de la epidemia; su recorrido depende de cada evento dentro del hospital.</p>
+            <span class="model-disclaimer">MODELO EDUCATIVO</span>
+          </div>
+          <div class="model-cards">
+            <article class="model-card model-continuous">
+              <span class="model-index">01 — CONTINUO</span>
+              <div class="model-glyph glyph-wave" aria-hidden="true"><svg viewBox="0 0 180 52"><path d="M1 43c22 0 21-4 38-4s15-9 30-10 15-17 30-17 18-10 30-10 17 2 50 2" /></svg></div>
+              <h3>La epidemia fluye</h3>
+              <p>Susceptibles, infectados y recuperados cambian juntos a lo largo del tiempo.</p>
+              <span class="model-equation">S + I + R = POBLACIÓN</span>
+            </article>
+            <article class="model-card model-discrete">
+              <span class="model-index">02 — DISCRETO</span>
+              <div class="model-glyph glyph-steps" aria-hidden="true"><svg viewBox="0 0 180 52"><path d="M2 44h30V35h28V25h31V14h31V6h54" /></svg></div>
+              <h3>Cada llegada cuenta</h3>
+              <p>Triaje, cama, UCI y alta ocurren como eventos con espera y capacidad limitada.</p>
+              <span class="model-equation">LLEGADA → TRIAJE → CAMA/UCI → ALTA</span>
+            </article>
+            <article class="model-card model-hybrid">
+              <span class="model-index">03 — HÍBRIDO</span>
+              <div class="model-glyph glyph-loop" aria-hidden="true"><svg viewBox="0 0 180 52"><path d="M4 28h52c18 0 18-21 36-21s18 38 36 38 18-17 50-17" /><path d="M158 22l20 6-20 6" /></svg></div>
+              <h3>El ciclo se cierra</h3>
+              <p>Los infectados generan ingresos. La saturación retrasa la atención y la recuperación.</p>
+              <span class="model-equation">CONTAGIOS ↔ ATENCIÓN</span>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <a class="wordmark footer-mark" href="#" aria-label="Umbral, inicio">
+          <span class="wordmark-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>G&M<span class="wordmark-period">.</span></span>
+        </a>
+        <span>UN MODELO PARA HACER VISIBLE LO INVISIBLE</span>
+        <span class="footer-number">LAB / 001</span>
+      </footer>
+    </div>
+  </body>
+</html>
